@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiskGuard — Vehicle Loan Risk & Fraud Control Tower</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">Risk<span>Guard</span></span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-chart-line"></i> Executive Overview
+                </a>
+                <a href="#" class="nav-item" data-tab="fraud">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Fraud & Risk Explorer
+                </a>
+                <a href="#" class="nav-item" data-tab="simulator">
+                    <i class="fa-solid fa-sliders"></i> What-If Simulator
+                </a>
+                <a href="#" class="nav-item" data-tab="models">
+                    <i class="fa-solid fa-brain"></i> Model Analytics & SHAP
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot pulse"></span>
+                    <span>XGBoost Engine Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="view-title">Executive Risk Overview</h1>
+                    <p class="subtitle">Real-time credit analysis and origination fraud detection dashboard</p>
+                </div>
+                <div class="header-actions">
+                    <div class="dataset-badge">
+                        <i class="fa-solid fa-database"></i> L&T FinHack Data Pool
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: EXECUTIVE OVERVIEW -->
+            <section id="tab-overview" class="tab-content active animate-fade-in">
+                <!-- KPI Cards Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Applications</span>
+                            <h3 class="kpi-value" id="kpi-loans">0</h3>
+                        </div>
+                        <div class="kpi-icon-wrapper bg-blue">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Active Exposure</span>
+                            <h3 class="kpi-value" id="kpi-disbursed">$0.00</h3>
+                        </div>
+                        <div class="kpi-icon-wrapper bg-purple">
+                            <i class="fa-solid fa-vault"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Overall Default Rate</span>
+                            <h3 class="kpi-value" id="kpi-default-rate">0.0%</h3>
+                        </div>
+                        <div class="kpi-icon-wrapper bg-red">
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Mitigated Fraud Loss</span>
+                            <h3 class="kpi-value text-glow-green" id="kpi-savings">$0.00</h3>
+                        </div>
+                        <div class="kpi-icon-wrapper bg-green">
+                            <i class="fa-solid fa-shield-heart"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Visualization Grid -->
+                <div class="chart-grid">
+                    <!-- Default rate by risk segment -->
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h4>Disbursal Trends & Defaults Over Time</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4>Risk Segment Credit Breakdown</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="segmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Visuals -->
+                <div class="chart-grid-secondary">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4>Default Probability by Employment Type</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="empChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4>State-wise Exposure Distribution</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="stateChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: FRAUD & RISK EXPLORER -->
+            <section id="tab-fraud" class="tab-content animate-fade-in">
+                <div class="row">
+                    <div class="chart-card large table-container">
+                        <div class="chart-header">
+                            <h4>High Risk / First Payment Default (FPD) Warning Queue</h4>
+                            <p class="subtitle">Applicants flagged as "Very High" risk for automated audit/investigation before disbursal.</p>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Application ID</th>
+                                        <th>Disbursed Amt</th>
+                                        <th>Asset Cost</th>
+                                        <th>LTV (%)</th>
+                                        <th>CIBIL Score</th>
+                                        <th>Employment</th>
+                                        <th>XGB Score</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="high-risk-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4>Top Risk Concentrated Branches</h4>
+                            <p class="subtitle">Branches showing highest default rates (collusion/fraud risk proxies)</p>
+                        </div>
+                        <div class="branch-risk-list" id="branch-risk-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: WHAT-IF SIMULATOR -->
+            <section id="tab-simulator" class="tab-content animate-fade-in">
+                <div class="simulator-layout">
+                    <!-- Inputs Form -->
+                    <div class="sim-panel input-panel">
+                        <h3 class="panel-title"><i class="fa-solid fa-sliders"></i> Borrower Information</h3>
+                        <form id="sim-form" class="sim-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="disbursed_amount">Disbursed Amount ($)</label>
+                                    <input type="number" id="disbursed_amount" name="disbursed_amount" value="75000" min="10000" max="300000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="asset_cost">Asset Cost ($)</label>
+                                    <input type="number" id="asset_cost" name="asset_cost" value="95000" min="10000" max="350000" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ltv">LTV Ratio (%)</label>
+                                    <input type="number" id="ltv" name="ltv" value="78.9" step="0.1" min="30" max="100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cns_score">Bureau (CIBIL) Score</label>
+                                    <input type="number" id="cns_score" name="cns_score" value="620" min="0" max="900" required>
+                                    <small>0 = No Bureau History</small>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="employment_type">Employment Type</label>
+                                    <select id="employment_type" name="employment_type">
+                                        <option value="Salaried">Salaried</option>
+                                        <option value="Self employed">Self employed</option>
+                                        <option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="age_at_disbursal">Borrower Age</label>
+                                    <input type="number" id="age_at_disbursal" name="age_at_disbursal" value="32" min="18" max="75" required>
+                                </div>
+                            </div>
+                            <hr class="form-divider">
+                            <h3 class="panel-sub-title">Credit Bureau & Delinquency Details</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pri_no_of_accts">Total Accounts</label>
+                                    <input type="number" id="pri_no_of_accts" name="pri_no_of_accts" value="3" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pri_active_accts">Active Accounts</label>
+                                    <input type="number" id="pri_active_accts" name="pri_active_accts" value="2" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group animate-highlight">
+                                    <label for="pri_overdue_accts">Active Overdue Accounts</label>
+                                    <input type="number" id="pri_overdue_accts" name="pri_overdue_accts" value="0" min="0" class="warning-border">
+                                </div>
+                                <div class="form-group">
+                                    <label for="no_of_inquiries">Inquiries (Last 6 Months)</label>
+                                    <input type="number" id="no_of_inquiries" name="no_of_inquiries" value="1" min="0">
+                                </div>
+                            </div>
+                            <hr class="form-divider">
+                            <h3 class="panel-sub-title">Identity & KYC Verification</h3>
+                            <div class="kyc-checkbox-group">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="aadhar_flag" name="aadhar_flag" checked>
+                                    <span class="checkmark"></span>
+                                    Aadhaar Card Verified
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="pan_flag" name="pan_flag" checked>
+                                    <span class="checkmark"></span>
+                                    PAN Card Verified
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="voterid_flag" name="voterid_flag">
+                                    <span class="checkmark"></span>
+                                    Voter ID Card
+                                </label>
+                            </div>
+                            <button type="submit" class="btn-predict" id="btn-run-sim">
+                                <i class="fa-solid fa-bolt"></i> Run Risk Prediction
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Outputs Display Panel -->
+                    <div class="sim-panel result-panel glass">
+                        <h3 class="panel-title"><i class="fa-solid fa-gauge-high"></i> Risk Classification Report</h3>
+                        
+                        <div class="result-placeholder" id="result-placeholder">
+                            <i class="fa-solid fa-arrow-left pulse"></i>
+                            <p>Fill out the loan application details and click "Run Risk Prediction" to score using the trained XGBoost model.</p>
+                        </div>
+
+                        <div class="result-details hidden" id="result-content">
+                            <!-- Circular Progress / Score Ring -->
+                            <div class="score-circle-wrapper">
+                                <div class="score-ring" id="score-ring">
+                                    <div class="inner-circle">
+                                        <span class="prob-num" id="result-prob">0.0%</span>
+                                        <span class="prob-lbl">Default Prob</span>
+                                    </div>
+                                </div>
+                                <div class="risk-badge" id="result-segment">LOW RISK</div>
+                            </div>
+
+                            <div class="decision-box" id="decision-box">
+                                <h4 id="decision-title">Loan Recommendation</h4>
+                                <p id="decision-text">Approve Application.</p>
+                            </div>
+
+                            <div class="explanations-box">
+                                <h4><i class="fa-solid fa-circle-info"></i> Key Model Risk Drivers</h4>
+                                <ul class="reasons-list" id="reasons-list">
+                                    <!-- Dynamic list of reasons -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: MODEL PERFORMANCE -->
+            <section id="tab-models" class="tab-content animate-fade-in">
+                <div class="models-grid">
+                    <div class="chart-card table-container">
+                        <div class="chart-header">
+                            <h4>ML Model Comparison (Logistic Regression vs. XGBoost)</h4>
+                            <p class="subtitle">Evaluated on 10,000 out-of-sample vehicle loan records</p>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table model-comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Accuracy</th>
+                                        <th>AUC-ROC</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1 Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="model-metrics-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4>Top 15 Predictive Features (SHAP Value Proxy)</h4>
+                            <p class="subtitle">Average absolute impact on default risk prediction magnitude</p>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="importanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Frontend logic script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
